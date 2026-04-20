@@ -1,0 +1,214 @@
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+<style>
+    :root {
+        --google-bg: #F8F9FA;
+        --google-active: #C2E7FF;
+        --google-hover: #E9EEF6;
+        --google-text: #444746;
+    }
+
+    .sidebar-workspace {
+        width: 280px;
+        background-color: var(--google-bg);
+        height: 100vh;
+        border-right: 1px solid #E0E0E0;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+    }
+
+    .sidebar-header {
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /*  .sidebar-header img { height: 35px; }*/
+
+    .nav-pill-workspace {
+        border-radius: 0 50px 50px 0 !important;
+        margin-right: 12px;
+        margin-bottom: 2px;
+        padding: 8px 24px;
+        color: var(--google-text) !important;
+        font-weight: 500;
+        font-size: 0.875rem;
+        border: none !important;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        transition: background 0.2s;
+        cursor: pointer;
+    }
+
+    .nav-pill-workspace:hover { background-color: var(--google-hover) !important; }
+    
+    .nav-pill-workspace.active {
+        background-color: var(--google-active) !important;
+        color: #001D35 !important;
+        font-weight: 600;
+    }
+
+    .material-symbols-outlined { margin-right: 12px; font-size: 20px; }
+
+    .section-title {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #70757a;
+        margin: 16px 0 8px 24px;
+        font-weight: 700;
+    }
+
+    .submenu-box { padding-left: 12px; margin-bottom: 8px; }
+
+    .sidebar-footer {
+        margin-top: auto;
+        padding: 16px;
+        border-top: 1px solid #E0E0E0;
+    }
+
+    /* Ajuste para los collapse de Bootstrap */
+    .collapse-arrow { transition: transform 0.3s; margin-left: auto; font-size: 18px !important; }
+    .nav-pill-workspace[aria-expanded="true"] .collapse-arrow { transform: rotate(180deg); }
+
+    .sidebar-header {
+        width: 100%;
+        /* Ajusta el padding si quieres más espacio arriba/abajo */
+    }
+
+    .sidebar-logo {
+        /* Aquí ajustamos el tamaño */
+        width: 180px; /* Estaba probablemente en 40px o 60px, prueba con 120px */
+        height: auto;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    /* Opcional: un pequeño efecto al pasar el mouse */
+    .sidebar-logo:hover {
+        transform: scale(1.05);
+    }
+
+</style>
+
+<div class="sidebar-workspace">
+    <div class="sidebar-header d-flex justify-content-center align-items-center py-4">
+    <img src="{{ url_for('static', filename='img/logo_apolink_tejido1.png') }}" 
+         alt="Apolink Logo" 
+         class="sidebar-logo">
+</div>
+
+    <div class="flex-grow-1 overflow-auto">
+        
+        <div class="section-title">Principal</div>
+        
+        <a href="{{ url_for('dashboard_apoderado') if session.rol == 'apoderado' else url_for('dashboard') }}" 
+           class="nav-link nav-pill-workspace {{ 'active' if request.endpoint in ['dashboard_apoderado', 'dashboard'] }}">
+            <span class="material-symbols-outlined">home</span> Inicio
+        </a>
+
+        <a href="{{ url_for('lista_curso') }}" class="nav-link nav-pill-workspace">
+            <span class="material-symbols-outlined">school</span> Lista Alumnos
+        </a>
+
+        <div class="section-title">Finanzas</div>
+        
+        <button class="nav-link nav-pill-workspace w-100 bg-transparent" data-bs-toggle="collapse" data-bs-target="#menuPagos">
+            <span class="material-symbols-outlined">payments</span> Pagos y Aportes
+            <span class="material-symbols-outlined collapse-arrow">expand_more</span>
+        </button>
+        <div class="collapse" id="menuPagos">
+            <div class="submenu-box">
+                <a href="javascript:void(0)" 
+                class="nav-link nav-pill-workspace" 
+                data-bs-toggle="modal" 
+                data-bs-target="#modalPago">
+                    <span class="material-symbols-outlined">add_circle</span> Subir Pago
+                </a>
+                
+                <li class="nav-item">
+                    <a class="nav-link nav-pill-workspace" href="{{ url_for('historial_pagos') }}">
+                        <span class="material-symbols-outlined">history</span>
+                        <span>Historial de Pagos</span>
+                    </a>
+                </li>
+            </div>
+        </div>
+
+        {% if session.rol in ['admin', 'tesorero'] %}
+        <button class="nav-link nav-pill-workspace w-100 bg-transparent" data-bs-toggle="collapse" data-bs-target="#menuGastos">
+            <span class="material-symbols-outlined">account_balance_wallet</span> Gastos
+            <span class="material-symbols-outlined collapse-arrow">expand_more</span>
+        </button>
+        <div class="collapse" id="menuGastos">
+            <div class="submenu-box">
+                <a href="#" class="nav-link nav-pill-workspace">
+                    <span class="material-symbols-outlined">post_add</span> Subir Gasto
+                </a>
+                <a href="#" class="nav-link nav-pill-workspace">
+                    <span class="material-symbols-outlined">receipt_long</span> Historial de Gastos
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <button class="nav-link nav-pill-workspace w-100 bg-transparent" data-bs-toggle="collapse" data-bs-target="#menuAportes">
+            <span class="material-symbols-outlined">volunteer_activism</span> Aportes Extras
+            <span class="material-symbols-outlined collapse-arrow">expand_more</span>
+        </button>
+        <div class="collapse" id="menuAportes">
+            <div class="submenu-box">
+                <a href="{{ url_for('aportes_extras') }}" class="nav-link nav-pill-workspace">
+                    <span class="material-symbols-outlined">upload_file</span> Subir Aporte Extra
+                </a>
+                
+            </div>
+        </div>
+
+        <div class="section-title">Gestión y Servicios</div>
+
+        <button class="nav-link nav-pill-workspace w-100 bg-transparent" data-bs-toggle="collapse" data-bs-target="#menuCalendario">
+            <span class="material-symbols-outlined">calendar_month</span> Calendario
+            <span class="material-symbols-outlined collapse-arrow">expand_more</span>
+        </button>
+        <div class="collapse" id="menuCalendario">
+            <div class="submenu-box">
+                <a href="{{ url_for('calendario') }}" class="nav-link nav-pill-workspace">
+                    <span class="material-symbols-outlined">event</span> Vista Semanal
+                </a>
+               
+            </div>
+        </div>
+
+        <button class="nav-link nav-pill-workspace w-100 bg-transparent" data-bs-toggle="collapse" data-bs-target="#menuServicios">
+            <span class="material-symbols-outlined">storefront</span> Servicios
+            <span class="material-symbols-outlined collapse-arrow">expand_more</span>
+        </button>
+        <div class="collapse" id="menuServicios">
+            <div class="submenu-box">
+                <a href="{{ url_for('ver_servicios') }}" class="nav-link nav-pill-workspace">
+                    <span class="material-symbols-outlined">business</span> Servicios Sugeridos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center mb-3 px-2">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 0.9rem; font-weight: bold;">
+                {{ session.nombre[0].upper() }}
+            </div>
+            <div class="overflow-hidden">
+                <p class="mb-0 small fw-bold text-truncate">{{ session.nombre }}</p>
+                <p class="mb-0 text-muted" style="font-size: 0.75rem;">{{ session.rol.capitalize() }}</p>
+            </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="nav-link nav-pill-workspace text-danger !important">
+            <span class="material-symbols-outlined">logout</span> Cerrar Sesión
+        </a>
+    </div>
+</div>

@@ -1,0 +1,193 @@
+{% extends "admin/layouts/base_admin.html" %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="glass-header mb-4">
+        <div class="container-fluid px-4">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <h1 class="h3 fw-bolder text-dark mb-0">Students</h1>
+                    <span class="text-muted small fw-medium">Base de Datos de Matrícula Global</span>
+                </div>
+                <div class="col-md-6">
+                    <form action="/admin/students" method="GET" class="row g-2">
+                        <div class="col-7">
+                            <div class="search-bar-wrapper">
+                                <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted">search</span>
+                                <input type="text" name="q" value="{{ search_query }}" class="search-bar-input" placeholder="Buscar por nombre o RUT...">
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <select name="colegio" class="search-bar-input border-0" onchange="this.form.submit()">
+                                <option value="">Todos los Colegios</option>
+                                {% for col in colegios %}
+                                <option value="{{ col.id }}" {{ 'selected' if colegio_filtro|string == col.id|string }}>
+                                    {{ col.nombre }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-3 text-end">
+                    <button class="btn btn-primary rounded-4 px-4 py-2 fw-bold d-inline-flex align-items-center gap-2" 
+                            data-bs-toggle="modal" data-bs-target="#modalCargaMasiva">
+                        <span class="material-symbols-outlined">person_add</span>
+                        Carga Masiva
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} border-0 shadow-sm rounded-4 d-flex align-items-center gap-3 p-3 mb-4" role="alert">
+        <span class="material-symbols-outlined fs-4">
+            {{ 'check_circle' if category == 'success' else 'error' }}
+        </span>
+        <div class="fw-bold">{{ message }}</div>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+    <div class="container-fluid px-4">
+        <div class="table-container shadow-sm bg-white rounded-4 overflow-hidden">
+            <table class="table table-modern align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>RUT / ID</th>
+                        <th>Institución</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end">Operaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for st in students %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 40px; height: 40px; border: 1px solid #e2e8f0;">
+                                    {{ st.nombre[0] | upper }}
+                                </div>
+                                <div class="fw-bold text-dark">{{ st.nombre }} {{ st.primer_apellido }} {{ st.segundo_apellido }}</div>
+                            </div>
+                        </td>
+                        <td><code class="text-primary fw-medium">{{ st.rut }}</code></td>
+                        <td>
+                            <span class="badge bg-light text-dark border-0 px-3 py-2 rounded-3 fw-medium">
+                                {{ st.nombre_colegio }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3">Activo</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <button class="btn-action"><span class="material-symbols-outlined fs-5">visibility</span></button>
+                            <button class="btn-action text-danger"><span class="material-symbols-outlined fs-5">delete</span></button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">No se encontraron estudiantes con esos criterios.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if total_pages > 1 %}
+        <div class="d-flex justify-content-center mt-4 pb-5">
+            <div class="btn-group shadow-sm rounded-4 overflow-hidden bg-white">
+                <a href="{{ url_for('admin_students', page=page-1, q=search_query, colegio=colegio_filtro) }}" class="btn border-0 px-4 {{ 'disabled' if page == 1 }}">
+                    <span class="material-symbols-outlined align-middle">chevron_left</span>
+                </a>
+                <span class="btn border-0 px-4 fw-bold">Página {{ page }} de {{ total_pages }}</span>
+                <a href="{{ url_for('admin_students', page=page+1, q=search_query, colegio=colegio_filtro) }}" class="btn border-0 px-4 {{ 'disabled' if page == total_pages }}">
+                    <span class="material-symbols-outlined align-middle">chevron_right</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+<div class="modal fade" id="modalCargaMasiva" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="fw-bold mb-0">Carga Masiva de Alumnos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/admin/students/upload" method="POST" enctype="multipart/form-data" id="formUpload">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="small fw-bold mb-1">1. Seleccionar Institución</label>
+                        <select name="colegio_id" class="form-select bg-light border-0" required>
+                            <option value="">Elegir colegio...</option>
+                            {% for col in colegios %}
+                            <option value="{{ col.id }}">{{ col.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold mb-1">2. Archivo Excel (.xlsx)</label>
+                        <input type="file" name="archivo" class="form-control bg-light border-0" accept=".xlsx, .xls" required>
+                        <div class="form-text mt-2" style="font-size: 10px;">
+                            Columnas requeridas: <strong>nombre, rut, curso</strong>.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0" id="footerActions">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">INICIAR IMPORTACIÓN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('formUpload').addEventListener('submit', function() {
+    const footer = document.getElementById('footerActions');
+    footer.innerHTML = `
+        <div class="text-center w-100 py-2">
+            <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+            <span class="fw-bold small text-primary">Procesando base de datos...</span>
+        </div>
+    `;
+});
+</script>
+
+<style>
+    .border-dashed { border: 2px dashed #cbd5e1; }
+    .upload-zone:hover { border-color: #4f46e5; background: #f8fafc; }
+</style>
+<style>
+    .search-bar-input { background: #f1f5f9; border: none; border-radius: 12px; padding: 10px 15px 10px 45px; width: 100%; font-size: 14px; }
+    .table-modern td { border-bottom: 1px solid #f1f5f9; padding: 16px 20px; }
+    .btn-action { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #edf2f7; background: white; color: #718096; margin-left: 4px; transition: 0.2s; }
+    .btn-action:hover { background: #f7fafc; color: #2d3748; }
+</style>
+<script>
+document.querySelector('#modalCargaMasiva form').addEventListener('submit', function() {
+    // Buscar el cuerpo del modal
+    const modalBody = this.querySelector('.modal-body');
+    const modalFooter = this.querySelector('.modal-footer');
+    
+    // Cambiar el contenido por un spinner profesional
+    modalBody.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5 class="fw-bold text-dark">Procesando información...</h5>
+            <p class="text-muted small">Estamos validando y registrando a los alumnos en la base de datos. Por favor, no cierres esta ventana.</p>
+        </div>
+    `;
+    
+    // Ocultar el botón de envío
+    modalFooter.style.display = 'none';
+});
+</script>
+{% endblock %}

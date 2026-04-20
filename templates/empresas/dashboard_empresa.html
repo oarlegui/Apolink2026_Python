@@ -1,0 +1,280 @@
+{% extends "empresas/layouts/base_empresa.html" %} 
+
+{% block content %}
+<style>
+/* Personalización de la burbuja del Tooltip */
+.tooltip-inner {
+    background-color: #1e293b !important; /* Azul muy oscuro tipo Slate */
+    color: #f8fafc !important;
+    padding: 10px 15px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left !important;
+}
+
+/* Personalización de la flechita */
+.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: #1e293b !important;
+}
+</style>
+<div class="container-fluid py-4" style="background-color: #f8f9fa; min-height: 100vh;">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">Panel de Control</h2>
+            <p class="text-secondary">Rendimiento de <strong>{{ empresa.nombre }}</strong></p>
+        </div>
+        <div class="text-end">
+            <span class="badge {{ 'bg-warning text-dark' if empresa.patrocinada == 1 else 'bg-secondary' }} p-2 rounded-pill shadow-sm mb-2 d-inline-block">
+                {{ 'Cuenta Patrocinada' if empresa.patrocinada == 1 else 'Cuenta Estándar' }}
+            </span>
+            <br>
+            <a href="{{ url_for('editar_perfil_empresa') }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                <span class="material-symbols-outlined align-middle fs-6 me-1">edit</span> Editar Perfil
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-primary border-4 hvr-float"
+                    data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true"
+                    data-bs-title="<b>Vistas totales:</b> Es el número de veces que los padres han abierto tu perfil para ver tus fotos y servicios.">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3">
+                            <span class="material-symbols-outlined text-primary">visibility</span>
+                        </div>
+                        <div>
+                            <h6 class="text-muted small text-uppercase fw-bold mb-0">Interés (Perfil) <span class="material-symbols-outlined" style="font-size: 12px; opacity: 0.5;">info</span></h6>
+                            <h3 class="fw-bold mb-0">{{ metricas.vistas }}</h3>
+                            <small class="text-primary" style="font-size: 10px;">Clics en tu perfil</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-success border-4 hvr-float"
+                    data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true"
+                    data-bs-title="<b>Contactos directos:</b> Personas que pulsaron tu botón de WhatsApp para pedir información. ¡Estos son clientes potenciales!">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 p-2 rounded-circle me-3">
+                            <span class="material-symbols-outlined text-success">chat</span>
+                        </div>
+                        <div>
+                            <h6 class="text-muted small text-uppercase fw-bold mb-0">WhatsApp <span class="material-symbols-outlined" style="font-size: 12px; opacity: 0.5;">info</span></h6>
+                            <h3 class="fw-bold mb-0">{{ metricas.whatsapp }}</h3>
+                            <small class="text-success" style="font-size: 10px;">Contactos por WhatsApp</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-danger border-4 hvr-float"
+                    data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true"
+                    data-bs-title="<b>Popularidad:</b> Suma total de corazones en tus fotos. Refleja qué tan atractiva es tu galería visual para la comunidad.">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-danger bg-opacity-10 p-2 rounded-circle me-3">
+                            <span class="material-symbols-outlined text-danger">favorite</span>
+                        </div>
+                        <div>
+                            <h6 class="text-muted small text-uppercase fw-bold mb-0">Likes <span class="material-symbols-outlined" style="font-size: 12px; opacity: 0.5;">info</span></h6>
+                            <h3 class="fw-bold mb-0">{{ metricas.likes }}</h3>
+                            <small class="text-danger" style="font-size: 10px;">Me gustan las imágenes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-warning border-4 hvr-float"
+                    data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true"
+                    data-bs-title="<b>Tasa de Éxito (CTR):</b> Es el % de personas que se interesaron en tus promociones tras ver tu perfil. <br><br><b>Meta:</b> Intenta mantenerlo sobre el 5%.">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning bg-opacity-10 p-2 rounded-circle me-3">
+                            <span class="material-symbols-outlined text-warning">ads_click</span>
+                        </div>
+                        <div>
+                            <h6 class="text-muted small text-uppercase fw-bold mb-0">Éxito Promo <span class="material-symbols-outlined" style="font-size: 12px; opacity: 0.5;">info</span></h6>
+                            <h3 class="fw-bold mb-0">{{ ctr }}%</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                        <small class="text-muted fw-bold">Impresiones</small>
+                        <h3 class="fw-black mb-0">{{ impresiones_grid }}</h3>
+                        <small class="text-info" style="font-size: 10px;">Apariciones en búsquedas</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+                        <small class="text-muted fw-bold">Tarjeta disponible</small>
+                        <h3 class="fw-black mb-0"></h3>
+                        <small class="text-primary" style="font-size: 10px;">descripcion</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+
+    <div class="row g-4 mb-4">
+    
+    <div class="col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Actividad Semanal</h5>
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3">Últimos 7 días</span>
+        </div>
+        
+        <div class="chart-container" style="position: relative; height: 350px; width: 100%;">
+            <canvas id="chartActividad"></canvas>
+        </div>
+    </div>
+</div>
+
+    <div class="col-lg-5">
+        <div class="d-flex flex-column gap-4 h-100">
+            
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden border-start border-{{ color_tip }} border-5">
+                <div class="bg-{{ color_tip }} p-2 px-3 text-white d-flex align-items-center">
+                    <span class="material-symbols-outlined me-2 fs-5">lightbulb</span>
+                    <small class="fw-bold text-uppercase">Apolink Tip</small>
+                </div>
+                <div class="card-body p-3">
+                    <h6 class="fw-bold text-{{ color_tip }} mb-1">Análisis de rendimiento</h6>
+                    <p class="small text-secondary mb-0">{{ mensaje_tip }}</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 flex-grow-1">
+                <h5 class="fw-bold mb-3">Impacto de Campañas</h5>
+                <div class="overflow-auto" style="max-height: 280px;">
+                    {% if campanas %}
+                        {% for camp in campanas %}
+                        <div class="d-flex align-items-center p-2 border rounded-4 mb-2 bg-light bg-opacity-50">
+                            <img src="/static/uploads/campanas/{{ camp.imagen_campana }}" class="rounded me-3" style="width: 40px; height: 40px; object-fit: cover;">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold" style="font-size: 13px;">{{ camp.titulo }}</h6>
+                                <div class="progress mt-1" style="height: 4px;">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ (camp.clics / (metricas.vistas if metricas.vistas > 0 else 1) * 100) }}%"></div>
+                                </div>
+                                <small class="text-muted" style="font-size: 10px;">{{ camp.clics }} clics individuales</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted small text-center py-4">Sin campañas activas.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4">
+    <div class="card-header bg-white py-3 border-0">
+        <h5 class="fw-bold mb-0">Rendimiento Visual de Galería</h5>
+        <p class="text-muted small mb-0">Las fotos con más impacto en tu audiencia</p>
+    </div>
+    <div class="card-body bg-light bg-opacity-25">
+        <div class="row g-3">
+            {% if fotos_stats %}
+                {% for stat in fotos_stats %}
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="card border-0 rounded-4 overflow-hidden shadow-sm hvr-float position-relative">
+                        
+                        <div style="height: 160px;">
+                            <img src="{{ url_for('static', filename='uploads/empresas/' + stat.nombre_archivo) }}" 
+                                 class="w-100 h-100" 
+                                 style="object-fit: cover; filter: brightness(0.7);">
+                        </div>
+
+                        <div class="position-absolute top-50 start-50 translate-middle text-center w-100">
+                            <h2 class="text-white fw-bold mb-0" style="text-shadow: 0 2px 10px rgba(0,0,0,0.9); font-size: 2.8rem;">
+                                {{ stat.cantidad }}
+                            </h2>
+                            <span class="material-symbols-outlined text-white opacity-75" style="font-size: 18px;">favorite</span>
+                        </div>
+
+                        <div class="position-absolute bottom-0 w-100 bg-dark bg-opacity-50 py-1 text-center">
+                            <small class="text-white text-uppercase fw-bold" style="font-size: 9px; letter-spacing: 1px;">
+                                {{ stat.foto_key }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5 text-muted">Aún no hay interacciones en la galería.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 1. Gráfico Semanal Real
+    const ctx = document.getElementById('chartActividad').getContext('2d');
+    const hoy = new Date().getDay();
+    const vistas = {{ metricas.vistas if metricas.vistas else 0 }};
+    let dataS = [0, 0, 0, 0, 0, 0, 0];
+    let idx = hoy === 0 ? 6 : hoy - 1;
+    dataS[idx] = vistas;
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'],
+            datasets: [{
+                label: 'Interacciones',
+                data: dataS,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // 2. Lógica de Super Tips Aleatorios
+    const tips = [
+        "¡Las empresas que responden WhatsApp en menos de 10 min cierran un 50% más de ventas!",
+        "Tip: Sube fotos de tus productos reales. Generan un 30% más de confianza que las de stock.",
+        "Aprovecha las campañas: Las promociones de fin de semana tienen mayor tasa de clic.",
+        "¡Completa tu descripción! Los apoderados prefieren perfiles con información detallada.",
+        "Un logo claro en tu perfil ayuda a que los clientes te recuerden más fácilmente.",
+        "¿Sabías que los martes son los días con más tráfico en Apolink?"
+    ];
+    document.getElementById('tip-text').innerText = tips[Math.floor(Math.random() * tips.length)];
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl, {
+                // Esto permite que el tooltip no se quede pegado al hacer click
+                trigger: 'hover' 
+            })
+        })
+    });
+</script>
+<style>
+    .hvr-float { transition: transform 0.3s ease; }
+    .hvr-float:hover { transform: translateY(-4px); }
+    .border-dashed { border-style: dashed !important; border-width: 2px !important; }
+</style>
+{% endblock %}

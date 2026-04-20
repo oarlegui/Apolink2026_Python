@@ -1,0 +1,70 @@
+<div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark shadow" style="width: 260px; height: 100vh; position: fixed;">
+    <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none px-2">
+    <img src="{{ url_for('static', filename='img/logo_apolink_tejido1.png') }}" 
+         alt="Apolink Logo" 
+         style="height: 45px; width: auto; object-fit: contain;" 
+         class="me-2"> 
+
+        <span class="text-primary fw-bold" style="font-size: 1.8rem; line-height: 1; letter-spacing: -1px;">
+            Biz
+        </span>
+    </a>
+    <hr>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="{{ url_for('dashboard_empresa') }}" class="nav-link text-white active mb-2">
+                <span class="material-symbols-outlined v-align-middle me-2">dashboard</span>
+                Dashboard
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('editar_perfil_empresa') }}" class="nav-link text-white mb-2 opacity-75 hover-opacity-100">
+                <span class="material-symbols-outlined v-align-middle me-2">edit_square</span>
+                Editar Mi Perfil
+            </a>
+        </li>
+        <li>
+            <a href="#" class="nav-link text-white mb-2 opacity-75">
+                <span class="material-symbols-outlined v-align-middle me-2">photo_library</span>
+                Mis Galería
+            </a>
+        </li>
+        <li>
+            <a href="#" class="nav-link text-white mb-2 opacity-75">
+                <span class="material-symbols-outlined v-align-middle me-2">leaderboard</span>
+                Estadísticas Pro
+            </a>
+        </li>
+    </ul>
+    <hr>
+    <div class="dropdown">
+        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://ui-avatars.com/api/?name={{ empresa.nombre }}&background=0D6EFD&color=fff" alt="" width="32" height="32" class="rounded-circle me-2">
+            <strong>{{ empresa.nombre }}</strong>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+            <li><a class="dropdown-item" href="#">Configuración</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">Cerrar Sesión</a></li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .nav-link.active { background-color: #0d6efd !important; }
+    .nav-link:hover { background-color: rgba(255,255,255,0.1); }
+    .v-align-middle { vertical-align: middle; }
+    .hover-opacity-100:hover { opacity: 1 !important; }
+    .sidebar-logo {
+        /* Aquí ajustamos el tamaño */
+        width: 180px; /* Estaba probablemente en 40px o 60px, prueba con 120px */
+        height: auto;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    /* Opcional: un pequeño efecto al pasar el mouse */
+    .sidebar-logo:hover {
+        transform: scale(1.05);
+    }
+</style>

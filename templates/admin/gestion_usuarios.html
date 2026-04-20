@@ -1,0 +1,296 @@
+{% extends "admin/layouts/base_admin.html" %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+    .admin-container { font-family: 'Inter', sans-serif; background-color: #f4f7fa; min-height: 100vh; }
+    .glass-header { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; padding: 1.2rem 0; }
+    .table-container { background: white; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02); overflow: hidden; }
+    .table-modern td { padding: 16px 24px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
+    .search-bar-input { background: #f1f5f9; border: none; border-radius: 12px; padding: 10px 15px 10px 45px; font-weight: 500; color: #475569; width: 100%; font-size: 14px; }
+    .btn-action { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #e2e8f0; background: white; color: #64748b; transition: 0.2s; cursor: pointer; }
+    .btn-action:hover { background: #f8fafc; transform: translateY(-2px); }
+    
+    /* Roles */
+    .metric-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+    .pill-apoderado { background: #eff6ff; color: #1e40af; }
+    .pill-tesorero { background: #f0fdf4; color: #166534; }
+    .pill-admin { background: #fff7ed; color: #9a3412; }
+</style>
+
+<div class="admin-container">
+    <div class="glass-header mb-4">
+        <div class="container-fluid px-4">
+            <div class="row align-items-center">
+                <div class="col-md-2">
+                    <h1 class="h4 fw-bolder text-dark mb-0">Usuarios</h1>
+                </div>
+                <div class="col-md-7">
+                    <form action="/admin/usuarios" method="GET" class="row g-2">
+                        <div class="col-md-6">
+                            <div class="position-relative">
+                                <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted">search</span>
+                                <input type="text" name="q" value="{{ search_query }}" class="search-bar-input" placeholder="Nombre, RUT o Email...">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <select name="colegio_filtro" class="search-bar-input border-0" onchange="this.form.submit()">
+                                <option value="">Todos los Colegios</option>
+                                {% for col in colegios_list %}
+                                <option value="{{ col.id }}" {{ 'selected' if colegio_filtro|string == col.id|string }}>{{ col.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-3 text-end">
+                    <button class="btn btn-dark rounded-3 fw-bold py-2 px-3 d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+                        <span class="material-symbols-outlined">person_add</span> Nuevo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4">
+        <div class="table-container shadow-sm">
+            <table class="table table-modern align-middle mb-0">
+                <thead>
+                    <tr class="bg-light text-muted small fw-bold">
+                        <th class="ps-4">USUARIO</th>
+                        <th>COLEGIOS</th>
+                        <th class="text-center">ROL ACTIVO</th>
+                        <th class="text-end pe-4">ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in usuarios %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-secondary bg-opacity-10 text-secondary rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">{{ user.nombre[0] }}</div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ user.nombre }}</div>
+                                    <div class="text-muted small" style="font-size: 11px;">{{ user.email }} | {{ user.rut }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if user.colegios_vinculados %}
+                                {% for cn in user.colegios_vinculados.split(', ') %}
+                                    <span class="badge bg-light text-dark border-0 rounded-pill px-2 py-1 mb-1" style="font-size: 9px;">{{ cn }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted smaller">Sin institución</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="metric-pill {{ 'pill-apoderado' if user.ultimo_perfil == 'apoderado' }} {{ 'pill-tesorero' if user.ultimo_perfil == 'tesorero' }} {{ 'pill-admin' if user.ultimo_perfil == 'admin_curso' }}">
+                                {{ user.ultimo_perfil | title if user.ultimo_perfil else 'Invitado' }}
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-1">
+                                <button class="btn-action text-primary" onclick="abrirVinculo({{ user.id }})" title="Vincular"><span class="material-symbols-outlined fs-5">add_link</span></button>
+                                <button class="btn-action" onclick='prepararEdicion({{ user | tojson }})' title="Editar"><span class="material-symbols-outlined fs-5">edit</span></button>
+                                <button class="btn-action text-danger" onclick="confirmarDesactivar({{ user.id }}, '{{ user.nombre }}')" title="Desactivar"><span class="material-symbols-outlined fs-5">person_off</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="d-flex justify-content-center mt-4 pb-5">
+            <div class="btn-group bg-white rounded-3 shadow-sm border overflow-hidden">
+                <a href="{{ url_for('admin_usuarios', page=page-1, q=search_query, colegio_filtro=colegio_filtro) }}" class="btn border-0 px-3 {{ 'disabled' if page == 1 }}"><span class="material-symbols-outlined align-middle">chevron_left</span></a>
+                <span class="btn border-0 px-3 fw-bold small">Pág {{ page }} de {{ total_pages }}</span>
+                <a href="{{ url_for('admin_usuarios', page=page+1, q=search_query, colegio_filtro=colegio_filtro) }}" class="btn border-0 px-3 {{ 'disabled' if page == total_pages }}"><span class="material-symbols-outlined align-middle">chevron_right</span></a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevoUsuario" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pt-4 px-4"><h5 class="fw-bold">Nuevo Usuario</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form action="/admin/usuarios/create" method="POST">
+                <div class="modal-body p-4 pt-0">
+                    <div class="mb-3"><label class="small fw-bold">Nombre Completo</label><input type="text" name="nombre" class="form-control bg-light border-0" required></div>
+                    <div class="row mb-3"><div class="col-6"><label class="small fw-bold">RUT</label><input type="text" name="rut" class="form-control bg-light border-0" required></div><div class="col-6"><label class="small fw-bold">Email</label><input type="email" name="email" class="form-control bg-light border-0" required></div></div>
+                    <div class="mb-3"><label class="small fw-bold">Rol Inicial</label><select name="ultimo_perfil" class="form-select bg-light border-0"><option value="apoderado">Apoderado</option><option value="tesorero">Tesorero</option><option value="admin_curso">Admin Curso</option></select></div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0"><button type="submit" class="btn btn-primary w-100 fw-bold">CREAR USUARIO</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVincularColegio" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-body p-4 text-center">
+                <h6 class="fw-bold mb-3">Vincular a Colegio</h6>
+                <form action="/admin/usuarios/vincular" method="POST">
+                    <input type="hidden" name="user_id" id="vincular_user_id">
+                    <select name="colegio_id" class="form-select bg-light border-0 mb-3" required>
+                        <option value="">Seleccionar...</option>
+                        {% for col in colegios_list %}<option value="{{ col.id }}">{{ col.nombre }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">VINCULAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEditarUsuario" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-primary text-white border-0 rounded-top-4 py-4 px-4">
+                <div class="d-flex align-items-center">
+                    <span class="material-symbols-outlined fs-1 me-3">account_circle</span>
+                    <div>
+                        <h5 class="fw-bold mb-0">Gestión de Perfil</h5>
+                        <small class="opacity-75" id="header_rut_usuario"></small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form action="/admin/usuarios/update" method="POST">
+                <input type="hidden" name="user_id" id="edit_user_id">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Nombre Completo</label>
+                            <input type="text" name="nombre" id="edit_nombre" class="form-control border-0 bg-light py-2" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Correo Electrónico</label>
+                            <input type="email" name="email" id="edit_email" class="form-control border-0 bg-light py-2" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Teléfono de Contacto</label>
+                            <input type="text" name="telefono" id="edit_telefono" class="form-control border-0 bg-light py-2">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Rol de Acceso</label>
+                            <select name="rol" id="edit_rol" class="form-select border-0 bg-light py-2">
+                                <option value="apoderado">Apoderado</option>
+                                <option value="tesorero">Tesorero</option>
+                                <option value="admin_curso">Admin Curso</option>
+                                <option value="admin">Admin Maestro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <div class="p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25">
+                                <label class="form-label small fw-bold text-dark">
+                                    <span class="material-symbols-outlined fs-6 align-middle">lock_reset</span> 
+                                    Resetear Contraseña
+                                </label>
+                                <input type="password" name="password" class="form-control border-0 py-2" placeholder="Nueva contraseña (dejar vacío si no cambia)">
+                                <div class="form-text mt-1 text-muted" style="font-size: 0.75rem;">* Al guardar, el usuario deberá usar esta nueva clave en su próximo inicio de sesión.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3">GUARDAR CAMBIOS</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDesactivar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-body p-4 text-center">
+                <span class="material-symbols-outlined text-danger fs-1 mb-2">warning</span>
+                <h6 class="fw-bold">¿Desactivar usuario?</h6>
+                <p class="text-muted small" id="desactivar_nombre"></p>
+                <form action="/admin/usuarios/delete" method="POST">
+                    <input type="hidden" name="user_id" id="desactivar_user_id">
+                    <button type="submit" class="btn btn-danger w-100 fw-bold mb-2">SÍ, DESACTIVAR</button>
+                    <button type="button" class="btn btn-light w-100 fw-bold" data-bs-dismiss="modal">CANCELAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalVincularAlumno" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="fw-black text-dark mb-0">Vincular Estudiante a Apoderado</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/admin/usuarios/vincular-alumno" method="POST">
+                <input type="hidden" name="user_id" id="vincular_alumno_user_id">
+                <div class="modal-body p-4 pt-0">
+                    <p class="small text-muted mb-3">Busca al estudiante por nombre o RUT para asociarlo a este apoderado.</p>
+                    
+                    <div class="mb-3">
+                        <label class="small fw-bold mb-1">Seleccionar Estudiante</label>
+                        <select name="student_id" class="form-select bg-light border-0 py-2 select2-estudiantes" required>
+                            <option value="">Escriba nombre o RUT...</option>
+                            {% for st in todos_los_estudiantes %}
+                            <option value="{{ st.id }}">{{ st.nombre }} - {{ st.nombre_curso }} ({{ st.nombre_colegio }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="submit" class="btn btn-primary w-100 rounded-3 fw-bold py-2">CONFIRMAR VÍNCULO FAMILIAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function abrirVinculo(id) { document.getElementById('vincular_user_id').value = id; new bootstrap.Modal(document.getElementById('modalVincularColegio')).show(); }
+    function prepararEdicion(user) { document.getElementById('edit_user_id').value = user.id; document.getElementById('edit_nombre').value = user.nombre; document.getElementById('edit_perfil').value = user.ultimo_perfil; new bootstrap.Modal(document.getElementById('modalEditarUsuario')).show(); }
+    function confirmarDesactivar(id, nombre) { document.getElementById('desactivar_user_id').value = id; document.getElementById('desactivar_nombre').innerText = nombre; new bootstrap.Modal(document.getElementById('modalDesactivar')).show(); }
+
+function prepararEdicion(user) {
+    // Título dinámico
+    document.getElementById('nombre_usuario_titulo').innerText = user.nombre;
+    
+    // Carga de inputs
+    document.getElementById('edit_user_id').value = user.id;
+    document.getElementById('edit_nombre').value = user.nombre;
+    document.getElementById('edit_email').value = user.email;
+    document.getElementById('edit_rut').value = user.rut;
+    document.getElementById('edit_telefono').value = user.telefono || '';
+    document.getElementById('edit_perfil').value = user.ultimo_perfil;
+    
+    // Abrir modal
+    new bootstrap.Modal(document.getElementById('modalEditarUsuario')).show();
+}
+
+// Función para buscar alumnos dinámicamente
+async function buscarAlumnos(termino) {
+    if (termino.length < 3) return; // Buscar a partir de 3 caracteres
+    
+    const response = await fetch(`/admin/api/buscar-alumnos?q=${termino}`);
+    const alumnos = await response.json();
+    
+    let options = '<option value="">Seleccionar alumno...</option>';
+    alumnos.forEach(al => {
+        // Usamos los campos exactos de tu DB: nombre, primer_apellido, segundo_apellido
+        options += `<option value="${al.id}">${al.nombre} ${al.primer_apellido} ${al.segundo_apellido} (${al.curso_nombre})</option>`;
+    });
+    document.getElementById('select_alumno_vincular').innerHTML = options;
+}
+
+
+
+
+</script>
+{% endblock %}

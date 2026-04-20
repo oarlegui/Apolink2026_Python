@@ -1,0 +1,160 @@
+{% extends "apoderados/layouts/base_apoderado.html" %}
+
+{% block title %}Compañeros | {{ alumno.nombre }}{% endblock %}
+
+{% block content %}
+<style>
+    .alumno-card {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        background: #fff;
+    }
+    .alumno-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .avatar-circle {
+        width: 45px;
+        height: 45px;
+        background: #4e73df;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: bold;
+    }
+    .search-bar-container {
+        position: relative;
+        max-width: 500px;
+    }
+    .search-bar-container i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaa;
+    }
+    .search-input {
+        padding-left: 45px;
+        border-radius: 25px;
+        border: 1px solid #eee;
+        height: 45px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    /* Estilo para los números de paginación */
+    .pagination .page-link {
+        border: none;
+        margin: 0 5px;
+        border-radius: 8px !important;
+        color: #4e73df;
+        font-weight: 600;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #4e73df;
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">Compañeros de Curso</h3>
+            <p class="text-muted small mb-0">{{ alumno.nombre }} | {{ alumno.nombre_curso }} | {{ alumno.nombre_colegio }}</p>
+        </div>
+        <div class="search-bar-container w-100 mt-3 mt-md-0">
+            <i class="bi bi-search"></i>
+            <input type="text" id="busqueda" class="form-control search-input" placeholder="Buscar por nombre o apellido...">
+        </div>
+    </div>
+
+    <div class="row" id="contenedorAlumnos">
+        {% for comp in alumnos %}
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4 card-item">
+            <div class="card alumno-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-circle me-3">
+                            {{ comp.nombre[0] }}{{ comp.primer_apellido[0] }}
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">{{ comp.primer_apellido }} {{ comp.segundo_apellido }}</h6>
+                            <small class="text-muted">{{ comp.nombre }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="small border-top pt-3">
+                        <p class="mb-2">
+                            <i class="bi bi-cake2 me-2 text-danger"></i>
+                            <span class="text-muted">Nació el: </span>
+                            <span class="fw-bold text-dark">
+                                {{ comp.fecha_nac.strftime('%d/%m/%Y') if comp.fecha_nac else 'No registrada' }}
+                            </span>
+                        </p>
+                        <p class="mb-1 text-truncate">
+                            <i class="bi bi-envelope me-2 text-primary"></i>
+                            {% if comp.email %}
+                                <a href="mailto:{{ comp.email }}" class="text-decoration-none text-muted hover-link">
+                                    {{ comp.email }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">No disponible</span>
+                            {% endif %}
+                        </p>
+
+                        <p class="mb-1">
+                            <i class="bi bi-telephone me-2 text-success"></i>
+                            {% if comp.telefono %}
+                                <a href="tel:{{ comp.telefono }}" class="text-decoration-none text-muted hover-link">
+                                    {{ comp.telefono }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">No disponible</span>
+                            {% endif %}
+                        </p>
+
+                        <p class="mb-0 mt-2 p-2 bg-light rounded text-dark" style="font-size: 0.8rem;">
+                            <strong>Apoderado(s):</strong><br>
+                            <span class="text-muted">{{ comp.apoderados or 'Sin asignar' }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <nav class="my-5">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {{ 'disabled' if pagina_actual == 1 }}">
+                <a class="page-link shadow-sm" href="{{ url_for('lista_curso', pagina=pagina_actual - 1) }}">Anterior</a>
+            </li>
+
+            {% for p in range(1, total_paginas + 1) %}
+            <li class="page-item {{ 'active' if p == pagina_actual }}">
+                <a class="page-link shadow-sm" href="{{ url_for('lista_curso', pagina=p) }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+
+            <li class="page-item {{ 'disabled' if pagina_actual == total_paginas }}">
+                <a class="page-link shadow-sm" href="{{ url_for('lista_curso', pagina=pagina_actual + 1) }}">Siguiente</a>
+            </li>
+        </ul>
+        <div class="text-center text-muted small mt-2">Página {{ pagina_actual }} de {{ total_paginas }}</div>
+    </nav>
+</div>
+
+<script>
+    // Buscador instantáneo sobre las tarjetas
+    document.getElementById('busqueda').addEventListener('keyup', function() {
+        let filtro = this.value.toLowerCase();
+        let tarjetas = document.querySelectorAll('.card-item');
+        
+        tarjetas.forEach(t => {
+            let contenido = t.innerText.toLowerCase();
+            t.style.display = contenido.includes(filtro) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+<div class="d-flex flex-column p-3 bg-dark text-white" style="width: 280px; min-height: 100vh;">
+    <div class="text-center mb-4">
+        <img src="{{ url_for('static', filename='img/logo_apolink_tejido1.png') }}" style="height: 40px;">
+        <span class="d-block fs-4 fw-bold text-primary">Master Admin</span>
+    </div>
+    
+    <ul class="nav nav-pills flex-column mb-auto gap-2">
+        <li>
+            <a href="/admin/colegios" class="nav-link text-white d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined">school</span> Colegios
+            </a>
+        </li>
+        <li>
+            <a href="/admin/usuarios" class="nav-link text-white d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined">group</span> Usuarios Staff
+            </a>
+        </li>
+        <li>
+            <a href="/admin/alumnos" class="nav-link text-white d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined">child_care</span> Alumnos
+            </a>
+        </li>
+        <li>
+            <a href="/admin/configuracion" class="nav-link text-white d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined">settings</span> Configuración Global
+            </a>
+        </li>
+    </ul>
+</div>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Apolink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <style>
+        body { background-color: #f8f9fa; height: 100vh; margin: 0; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; }
+        .motivational-rows { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: -1; }
+        .row { position: absolute; width: 100%; white-space: nowrap; font-size: calc(10rem + 4vw); font-weight: bold; text-transform: uppercase; animation-duration: var(--animation-speed); animation-timing-function: linear; animation-iteration-count: infinite; }
+        .row span { color: rgba(0, 0, 0, 0.05); }
+        .row span.red { color: rgba(255, 0, 0, 0); -webkit-text-stroke: 3px rgba(255, 0, 0, 0.5); text-stroke: 3px rgba(255, 0, 0, 0.5); }
+        .row span.blue { color: rgba(0, 0, 255, 1); -webkit-text-stroke: 4px rgba(0, 0, 255, 0.8); text-stroke: 4px rgba(0, 0, 255, 0.8); }
+        @keyframes scroll-row { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        @keyframes scroll-row-reverse { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+.login-box { max-width: 450px; margin: auto; z-index: 1; }
+        .card { border-radius: 15px; background: rgba(255, 255, 255, 0.9); }
+        .card-header { background: linear-gradient(45deg, #007bff, #6610f2); color: white; border-bottom: none; text-align: center; font-size: 1.5rem; }
+
+    </style> 
+    <style> 
+        /* Estilos dinámicos generados por Python */
+        {% for info in animaciones %}
+        .row-{{ loop.index0 }} {
+            top: {{ info.top }}%;
+            animation-name: {{ info.direccion }};
+            --animation-speed: {{ info.velocidad }}s;
+        }
+        {% endfor %}
+
+        
+    </style>
+</head>
+<body>
+    <div class="motivational-rows">
+        {% for palabra in palabras %}
+        <div class="row row-{{ loop.index0 }}">
+            <span class="{{ 'red' if palabra in rojas else ('blue' if palabra in azules else '') }}">
+                {{ palabra }}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="container login-box">
+        <div class="card shadow-lg">
+            <div class="card-header">
+                <img src="{{ url_for('static', filename='img/logo_apolink_tejido1.png') }}" alt="Logo" style="max-height: 100px;" class="mb-2">
+                <div>¡Bienvenid@ a Apolink!</div>
+            </div>
+            <div class="card-body p-4">
+                {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Colegio</label>
+                        <input type="text" name="colegio_nombre" id="colegio_nombre" class="form-control" placeholder="Escribe el nombre del colegio..." required>
+                        <input type="hidden" name="colegio_id" id="colegio_id">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Perfil</label>
+                        <select name="perfil" id="perfil" class="form-select" required>
+                            <option value="" disabled selected>Selecciona tu perfil</option>
+                            <option value="apoderado">Apoderado</option>
+                            <option value="admin-curso">Administrador de Curso</option>
+                            <option value="tesorero">Tesorero</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="email-group" style="display: none;">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control">
+                    </div>
+                    <div class="mb-3" id="rut-group" style="display: none;">
+                        <label class="form-label">RUT</label>
+                        <input type="text" name="rut" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button class="btn btn-primary w-100 py-2" type="submit">Ingresar</button>
+                </form>
+            </div>
+            <div class="card-footer text-center text-muted small">
+                ¿Problemas para ingresar?<br> Contacte al administrador de su curso.
+                <div class="mt-3">
+                    <span>Power by</span><br>
+                  <img src="https://arlegui-it.cl/arlegui-it-logo.png" alt="Arlegui IT" style="height: 30px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if alumnos %}
+    <div class="modal fade" id="seleccionarAlumnoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <p>Selecciona el alumno:</p>
+                    {% for alumno in alumnos %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="alumno_id" value="{{ alumno.id }}">
+                        <label>{{ alumno.nombre }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>$(document).ready(function(){ $('#seleccionarAlumnoModal').modal('show'); });</script>
+    {% endif %}
+
+    <<script>
+$(function() {
+    $('#colegio_nombre').autocomplete({
+        source: '/buscar_colegio',
+        minLength: 2,
+        
+        // Al navegar con las flechas del teclado
+        focus: function(event, ui) {
+            $("#colegio_nombre").val(ui.item.label);
+            return false;
+        },
+        
+        // Al seleccionar con el click o Enter
+        select: function(event, ui) {
+            // Ponemos el nombre en el cuadro visible
+            $('#colegio_nombre').val(ui.item.label);
+            // Guardamos el ID en el input oculto (hidden)
+            $('#colegio_id').val(ui.item.value);
+            
+            // Guardamos en memoria para la próxima vez
+            localStorage.setItem('ultimoColegio', JSON.stringify({ 
+                label: ui.item.label, 
+                value: ui.item.value 
+            }));
+            
+            return false; // Evita que jQuery UI ponga el value automáticamente
+        }
+    });
+});
+</script>
+    <script>
+    // Controlar qué campos se muestran (RUT o Email)
+    $('#perfil').on('change', function() {
+        let perfil = $(this).val();
+        if(perfil === 'apoderado') {
+            $('#rut-group').show();
+            $('#email-group').hide();
+            $('input[name="rut"]').prop('required', true);
+            $('input[name="email"]').prop('required', false);
+        } else {
+            $('#rut-group').hide();
+            $('#email-group').show();
+            $('input[name="rut"]').prop('required', false);
+            $('input[name="email"]').prop('required', true);
+        }
+    });
+
+    // Auto-completar el último colegio guardado
+    $(document).ready(function() {
+        const ultimo = JSON.parse(localStorage.getItem('ultimoColegio'));
+        if (ultimo) {
+            $('#colegio_nombre').val(ultimo.label);
+            $('#colegio_id').val(ultimo.value);
+        }
+    });
+</script>
+</body>
+</html>

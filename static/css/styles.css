@@ -1,0 +1,243 @@
+
+    body { display: flex; }
+    .sidebar {
+      width: 250px;
+      min-height: 100vh;
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-right: 1px solid #dee2e6;
+    }
+   
+    .card-img-overlay {
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.2));
+      color: white;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .card_box {
+      max-width: 300px;
+      height: 300px;
+    }
+     /* Footer estilizado */
+        footer {
+            background-color: #f8f9fa;
+            padding: 10px 20px;
+            text-align: center;
+        }
+         /* El contenido ocupa todo el espacio disponible menos el footer */
+        .main {
+            flex: 1;
+             padding: 30px;
+        }
+        
+        .pagination li {
+            margin: 0 5px;
+        }
+        .card-summary {
+            max-width: 300px;
+        }
+        
+        .card-summary {
+            max-width: 240px; /* Reducir el tamaño de las tarjetas */
+            margin-right: 15px; /* Añadir separación horizontal */
+            border: 1px;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .card-summary .card-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem; /* Reducir el tamaño del texto */
+            font-weight: bold;
+            padding: 15px; /* Reducir el padding */
+        }
+        .card-summary.mes .card-body {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .card-summary.anual .card-body {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        .card-summary.pendientes .card-body {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .card-summary .icon {
+            font-size: 2rem; /* Reducir el tamaño del ícono */
+            margin-bottom: 10px;
+        }
+        .card-summary.mes .icon {
+            color: #28a745;
+        }
+        .card-summary.anual .icon {
+            color: #007bff;
+        }
+        .card-summary.pendientes .icon {
+            color: #ffc107;
+        }
+        .cards-container {
+            display: flex;
+            justify-content: center; /* Centrar horizontalmente las tarjetas */
+            gap: 15px; /* Espaciado entre tarjetas */
+            flex-wrap: wrap; /* Permitir que las tarjetas salten de línea en pantallas pequeñas */
+        }
+       .chart-container {
+            width: 100%;
+            max-width: 100%; /* Ancho completo */
+            height: 180px; /* Altura angosta */
+            margin-top: 15px;
+            margin-bottom: 30px; /* Espacio adicional debajo del gráfico */
+            padding: 15px; /* Espaciado interno */
+            border: 1px solid #dee2e6; /* Borde gris claro */
+            border-radius: 0.25rem; /* Bordes redondeados */
+            background-color: #f8f9fa; /* Fondo claro */
+        }
+         
+     .event-box { border-left: 5px solid #0d6efd; padding: 10px; margin-bottom: 10px; }
+    
+    body { display: flex; }
+    .sidebar {
+      width: 250px;
+      min-height: 100vh;
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-right: 1px solid #dee2e6;
+    }
+   
+    .card-img-overlay {
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.2));
+      color: white;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .card_box {
+      max-width: 300px;
+      height: 300px;
+    }
+     /* Footer estilizado */
+        footer {
+            background-color: #f8f9fa;
+            padding: 10px 20px;
+            text-align: center;
+        }
+         /* El contenido ocupa todo el espacio disponible menos el footer */
+        .main {
+            flex: 1;
+             padding: 30px;
+        }
+        
+        .pagination li {
+            margin: 0 5px;
+        }
+        .card-summary {
+            max-width: 300px;
+        }
+        
+        .card-summary {
+            max-width: 240px; /* Reducir el tamaño de las tarjetas */
+            margin-right: 15px; /* Añadir separación horizontal */
+            border: 1px;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .card-summary .card-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem; /* Reducir el tamaño del texto */
+            font-weight: bold;
+            padding: 15px; /* Reducir el padding */
+        }
+        .card-summary.mes .card-body {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .card-summary.anual .card-body {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        .card-summary.pendientes .card-body {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .card-summary .icon {
+            font-size: 2rem; /* Reducir el tamaño del ícono */
+            margin-bottom: 10px;
+        }
+        .card-summary.mes .icon {
+            color: #28a745;
+        }
+        .card-summary.anual .icon {
+            color: #007bff;
+        }
+        .card-summary.pendientes .icon {
+            color: #ffc107;
+        }
+        .cards-container {
+            display: flex;
+            justify-content: center; /* Centrar horizontalmente las tarjetas */
+            gap: 15px; /* Espaciado entre tarjetas */
+            flex-wrap: wrap; /* Permitir que las tarjetas salten de línea en pantallas pequeñas */
+        }
+       .chart-container {
+            width: 100%;
+            max-width: 100%; /* Ancho completo */
+            height: 180px; /* Altura angosta */
+            margin-top: 15px;
+            margin-bottom: 30px; /* Espacio adicional debajo del gráfico */
+            padding: 15px; /* Espaciado interno */
+            border: 1px solid #dee2e6; /* Borde gris claro */
+            border-radius: 0.25rem; /* Bordes redondeados */
+            background-color: #f8f9fa; /* Fondo claro */
+        }
+         
+     
+        /* Contenedor principal de la barra de noticias */
+        .news-bar-container {
+          width: 100%;
+          overflow: hidden;
+          background-color: #f8f9fa;
+          border: 1px solid #dee2e6;
+          padding: 10px 0;
+          position: relative;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Barra de noticias que se desplaza */
+        .news-bar {
+          display: flex;
+          gap: 50px; /* Espaciado entre noticias */
+          animation: scroll-left 15s linear infinite; /* Animaci贸n de desplazamiento */
+          white-space: nowrap;
+        }
+        
+        /* Estilo de cada noticia */
+        .news-item {
+          display: inline-block;
+          font-size: 1rem;
+          color: #212529;
+          font-weight: bold;
+          cursor: pointer;
+        }
+        
+        /* Animaci贸n: desplazamiento de derecha a izquierda */
+        @keyframes scroll-left {
+          from {
+            transform: translateX(100%);
+          }
+          to {
+            transform: translateX(-100%);
+          }
+        }
+        
+        /* Pausar animaci贸n al pasar el mouse */
+        .news-bar:hover {
+          animation-play-state: paused;
+        }
+        

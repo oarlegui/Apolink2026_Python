@@ -1,0 +1,222 @@
+{% extends "apoderados/layouts/base_apoderado.html" %}
+
+{% block title %}Historial | {{ alumno.nombre }}{% endblock %}
+
+{% block content %}
+<style>
+    .search-bar-container { position: relative; max-width: 500px; }
+    .search-bar-container i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #aaa; }
+    .search-input { padding-left: 45px; border-radius: 25px; border: 1px solid #eee; height: 45px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .card-pago { border-radius: 15px; border: none; }
+    .table thead th { background-color: #f8f9fc; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; border: none; }
+    .pagination-container { padding: 10px 15px; display: flex; justify-content: center; }
+</style>
+
+<div class="container-fluid">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">Historial de Pagos</h3>
+            <p class="text-muted small mb-0">{{ alumno.nombre }} | {{ alumno.nombre_curso }} | {{ alumno.nombre_colegio }}</p>
+        </div>
+        <div class="search-bar-container w-100 mt-3 mt-md-0">
+            <i class="bi bi-search"></i>
+            <input type="text" id="busquedaGlobal" class="form-control search-input" placeholder="Buscar en todos los registros...">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+    <div class="card card-pago shadow-sm h-100">
+        <div class="card-header py-3 bg-white border-0">
+            <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-calendar-check me-2"></i>Cuotas Ordinarias</h6> <a class="nav-link nav-pill-workspace" href="{{ url_for('pagos_cuotas') }}">
+                        <span class="material-symbols-outlined">history</span>
+                        <span>Historial Cuotas Curso</span>
+                    </a>
+            
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaCuotas">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Fecha</th>
+                        <th>Observación</th>
+                        <th>Estado</th> <th class="text-end pe-4">Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyCuotas">
+                    {% for c in cuotas %}
+                    <tr class="item-pago">
+                        <td class="ps-4">{{ c.fecha_pago.strftime('%d/%m/%Y') if c.fecha_pago else 'S/F' }}</td>
+                        <td>{{ c.observacion or 'Cuota Mensual' }}</td>
+                        
+                        <td>
+                            {% if c.estado == 'aprobado' %}
+                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">Aprobado</span>
+                            {% elif c.estado == 'pendiente' %}
+                                <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.7rem;">Pendiente</span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.7rem;">Rechazado</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-4 fw-bold text-primary">$ {{ "{:,.0f}".format(c.monto | default(0)) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div id="pagCuotas" class="pagination-container"></div>
+    </div>
+</div>
+
+        <div class="col-lg-5 mb-4">
+    <div class="card card-pago shadow-sm h-100">
+        <div class="card-header py-3 bg-white border-0">
+            <h6 class="m-0 font-weight-bold text-warning"><i class="bi bi-star me-2"></i>Aportes Extras</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaExtras">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Motivo/Fecha</th>
+                        <th>Estado</th> <th class="text-end pe-4">Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyExtras">
+                    {% for e in extras %}
+                    <tr class="item-pago">
+                        <td class="ps-4">
+                            <div class="fw-bold">{{ e.motivo }}</div>
+                            <small class="text-muted">{{ e.fecha.strftime('%d/%m/%Y') if e.fecha else 'S/F' }}</small>
+                        </td>
+                        
+                        <td>
+                            {% if e.estado == 'aprobado' %}
+                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">Aprobado</span>
+                            {% elif e.estado == 'pendiente' %}
+                                <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle" style="font-size: 0.7rem;">Pendiente</span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle" style="font-size: 0.7rem;">Rechazado</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-4 fw-bold text-dark">$ {{ "{:,.0f}".format(e.monto | default(0)) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div id="pagExtras" class="pagination-container"></div>
+    </div>
+</div>
+    </div>
+
+    <div class="card card-pago shadow-sm border-0 mb-4" style="border-left: 5px solid #198754 !important;">
+        <div class="card-header bg-white py-3">
+            <h6 class="m-0 font-weight-bold text-success"><i class="bi bi-airplane-engines me-2"></i>Fondo Gira de Estudio</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaGira">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Fecha</th>
+                        <th>Estado</th>
+                        <th>N° Comprobante</th>
+                        <th class="text-end pe-4">Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyGira">
+                    {% for g in gira %}
+                    <tr class="item-pago">
+                        <td class="ps-4">{{ g.fecha.strftime('%d/%m/%Y') if g.fecha else 'S/F' }}</td>
+                        <td>
+                            <span class="badge {% if g.estado == 'aprobado' %}bg-success{% elif g.estado == 'pendiente' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill">
+                                {{ g.estado }}
+                            </span>
+                        </td>
+                        <td class="text-muted small">{{ g.numero_comprobante }}</td>
+                        <td class="text-end pe-4 fw-bold text-success">$ {{ "{:,.0f}".format(g.monto | default(0)) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div id="pagGira" class="pagination-container"></div>
+    </div>
+</div>
+
+<script>
+function paginateTable(tableBodyId, paginationId, rowsPerPage) {
+    const tableBody = document.getElementById(tableBodyId);
+    const paginationContainer = document.getElementById(paginationId);
+    const rows = Array.from(tableBody.getElementsByTagName('tr'));
+    let currentPage = 1;
+
+    function displayRows(page) {
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        rows.forEach((row, index) => {
+            row.style.display = (index >= start && index < end) ? '' : 'none';
+        });
+    }
+
+    function setupPagination() {
+        const pageCount = Math.ceil(rows.length / rowsPerPage);
+        paginationContainer.innerHTML = "";
+        
+        if (pageCount <= 1) return;
+
+        const nav = document.createElement('nav');
+        const ul = document.createElement('ul');
+        ul.className = "pagination pagination-sm mb-0";
+
+        for (let i = 1; i <= pageCount; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+            const a = document.createElement('a');
+            a.className = "page-link";
+            a.innerText = i;
+            a.href = "javascript:void(0)";
+            a.addEventListener('click', () => {
+                currentPage = i;
+                displayRows(currentPage);
+                let currentLi = ul.querySelector('.active');
+                if (currentLi) currentLi.classList.remove('active');
+                li.classList.add('active');
+            });
+            li.appendChild(a);
+            ul.appendChild(li);
+        }
+        nav.appendChild(ul);
+        paginationContainer.appendChild(nav);
+    }
+
+    displayRows(currentPage);
+    setupPagination();
+}
+
+// Inicializar paginación para cada tabla (ejemplo: 5 filas por página)
+document.addEventListener('DOMContentLoaded', () => {
+    paginateTable('bodyCuotas', 'pagCuotas', 5);
+    paginateTable('bodyExtras', 'pagExtras', 5);
+    paginateTable('bodyGira', 'pagGira', 5);
+});
+
+// Buscador Global (ajusta visibilidad temporalmente)
+document.getElementById('busquedaGlobal').addEventListener('keyup', function() {
+    let filtro = this.value.toLowerCase();
+    let items = document.querySelectorAll('.item-pago');
+    
+    if (filtro === "") {
+        // Si borra la búsqueda, reiniciamos la paginación
+        location.reload(); 
+    } else {
+        items.forEach(item => {
+            item.style.display = item.innerText.toLowerCase().includes(filtro) ? '' : 'none';
+        });
+        // Ocultamos controles de paginación durante búsqueda
+        document.querySelectorAll('.pagination-container').forEach(p => p.style.display = 'none');
+    }
+});
+</script>
+{% endblock %}

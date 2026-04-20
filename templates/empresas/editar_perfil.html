@@ -1,0 +1,161 @@
+{% extends "empresas/layouts/base_empresa.html" %}
+
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="container-fluid">
+    <h2 class="fw-bold mb-4">Configuración del Perfil</h2>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3">Información General</h5>
+                <form action="{{ url_for('actualizar_perfil_empresa') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label small">Nombre de la Empresa</label>
+                        <input type="text" name="nombre" class="form-control" value="{{ empresa.nombre }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Descripción Corta (Lo que sale en la tarjeta)</label>
+                        <textarea name="descripcion" class="form-control" rows="3">{{ empresa.descripcion }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small">Teléfono WhatsApp (Ej: 56912345678)</label>
+                            <input type="text" name="whatsapp" class="form-control" value="{{ empresa.whatsapp }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small">Sitio Web</label>
+                            <input type="url" name="web" class="form-control" value="{{ empresa.web }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Galería de Principal</h5>
+                <p class="text-muted small">Haz clic en una foto para reemplazarla.</p>
+                
+                <div class="row g-2">
+                    <div class="col-6 mb-2 text-center">
+                        <small class="d-block mb-1">Principal</small>
+                        <img src="/static/uploads/empresas/{{ empresa.imagen_principal }}" class="img-thumbnail rounded-3" style="height: 100px; width: 100%; object-fit: cover;">
+                    </div>
+                    <div class="col-6 mb-2 text-center">
+                        <small class="d-block mb-1">Secundaria</small>
+                        <img src="/static/uploads/empresas/{{ empresa.imagen_secundaria }}" class="img-thumbnail rounded-3" style="height: 100px; width: 100%; object-fit: cover;">
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mt-2">
+                    <button class="btn btn-outline-primary btn-sm w-100">
+                        <span class="material-symbols-outlined v-align-middle fs-6">upload</span> Subir nueva foto
+                    </button>
+                </div>
+                <div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+                    <h5 class="fw-bold mb-3">Galería de Imágenes</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label small d-block">Imagen 1</label>
+                            <img src="/static/uploads/empresas/{{ empresa.galeria1 or 'default_gal.jpg' }}" 
+                                id="preview1" class="rounded-3 shadow-sm mb-2" style="width: 100%; height: 120px; object-fit: cover;">
+                            <input type="file" name="galeria1" class="form-control form-control-sm" accept="image/*" onchange="previewImg(this, 'preview1')">
+                        </div>
+
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label small d-block">Imagen 2</label>
+                            <img src="/static/uploads/empresas/{{ empresa.galeria2 or 'default_gal.jpg' }}" 
+                                id="preview2" class="rounded-3 shadow-sm mb-2" style="width: 100%; height: 120px; object-fit: cover;">
+                            <input type="file" name="galeria2" class="form-control form-control-sm" accept="image/*" onchange="previewImg(this, 'preview2')">
+                        </div>
+
+                        <div class="col-md-4 mb-3 text-center">
+                            <label class="form-label small d-block">Imagen 3</label>
+                            <img src="/static/uploads/empresas/{{ empresa.galeria3 or 'default_gal.jpg' }}" 
+                                id="preview3" class="rounded-3 shadow-sm mb-2" style="width: 100%; height: 120px; object-fit: cover;">
+                            <input type="file" name="galeria3" class="form-control form-control-sm" accept="image/*" onchange="previewImg(this, 'preview3')">
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                function previewImg(input, previewId) {
+                    if (input.files && input.files[0]) {
+                        var reader = new FileReader();
+                        reader.onload = function(e) {
+                            document.getElementById(previewId).src = e.target.result;
+                        }
+                        reader.readAsDataURL(input.files[0]);
+                    }
+                }
+                </script>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+    <h5 class="fw-bold mb-4">Gestión de Campañas (Máximo 2)</h5>
+    <div class="row">
+        {% for i in range(1, 3) %}
+        {% set campana = campanas[i-1] if campanas|length >= i else None %}
+        <div class="col-md-6 mb-3">
+            <div class="p-3 border rounded-4 bg-light">
+                <h6 class="fw-bold text-primary">Campaña #{{ i }}</h6>
+                
+                <form action="{{ url_for('guardar_campana') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="slot" value="{{ i }}">
+                    <input type="hidden" name="campana_id" value="{{ campana.id if campana else '' }}">
+                    <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Fecha de Inicio</label>
+                        <input type="date" name="campana_inicio" class="form-control rounded-pill">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Fecha de Término</label>
+                        <input type="date" name="campana_fin" class="form-control rounded-pill">
+                    </div>
+                </div>
+                    <div class="mb-2">
+                        <label class="small fw-bold">Título de la Promo</label>
+                        <input type="text" name="titulo" class="form-control form-control-sm" 
+                               value="{{ campana.titulo if campana else '' }}" placeholder="Ej: 20% Descuento Mayo">
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label class="small fw-bold">Descripción corta</label>
+                        <textarea name="descripcion" class="form-control form-control-sm" rows="2">{{ campana.descripcion if campana else '' }}</textarea>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="small fw-bold">Imagen de la Campaña</label>
+                        {% if campana and campana.imagen_campana %}
+                        <img src="/static/uploads/campanas/{{ campana.imagen_campana }}" class="d-block mb-2 rounded" style="height: 60px;">
+                        {% endif %}
+                        <input type="file" name="imagen_campana" class="form-control form-control-sm">
+                    </div>
+
+                    <button type="submit" class="btn btn-sm {{ 'btn-primary' if campana else 'btn-success' }} w-100">
+                        {{ 'Actualizar Campaña' if campana else 'Crear Campaña' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

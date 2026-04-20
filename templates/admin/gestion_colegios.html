@@ -1,0 +1,262 @@
+{% extends "admin/layouts/base_admin.html" %}
+
+{% block content %}
+<style>
+    /* Tipografía y Base */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+    
+    .admin-container {
+        font-family: 'Inter', sans-serif;
+        background-color: #f4f7fa;
+        min-height: 100vh;
+    }
+
+    /* Header Estilo Apple */
+    .glass-header {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        padding: 1.5rem 0;
+    }
+
+    /* Tabla Estilo Neumórfico Suave */
+    .table-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.02);
+        overflow: hidden;
+    }
+
+    .table-modern {
+        margin: 0;
+    }
+
+    .table-modern thead th {
+        background: #fafbfc;
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        color: #94a3b8;
+        padding: 20px 24px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table-modern tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .table-modern tbody tr:hover {
+        background-color: #f8fafc;
+        transform: scale(1.002);
+    }
+
+    .table-modern td {
+        padding: 20px 24px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Avatares e Identidad */
+    .school-logo-wrapper {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border: 2px solid white;
+    }
+
+    /* Badges de Métricas Evolucionados */
+    .metric-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    
+    .pill-students { background: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
+    .pill-parents  { background: #fdf2f8; color: #9d174d; border: 1px solid #fce7f3; }
+    .pill-treasurer { background: #f0fdf4; color: #166534; border: 1px solid #dcfce7; }
+    .pill-admin     { background: #fff7ed; color: #9a3412; border: 1px solid #ffedd5; }
+
+    /* Buscador "Command Palette" */
+    .search-bar-wrapper {
+        position: relative;
+    }
+    .search-bar-input {
+        background: #f1f5f9;
+        border: none;
+        border-radius: 16px;
+        padding: 12px 20px 12px 48px;
+        font-weight: 500;
+        color: #475569;
+        transition: all 0.3s;
+        width: 100%;
+    }
+    .search-bar-input:focus {
+        background: white;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        outline: none;
+    }
+
+    .btn-action {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        transition: all 0.2s;
+    }
+    .btn-action:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="admin-container">
+    <div class="glass-header mb-4">
+        <div class="container-fluid px-4">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <h1 class="h3 fw-bolder text-dark mb-0">Master Hub</h1>
+                    <span class="text-muted small fw-medium">Directorio de Instituciones Educativas</span>
+                </div>
+                <div class="col-md-4">
+                    <div class="search-bar-wrapper">
+                        <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted">search</span>
+                        <form action="/admin/colegios" method="GET">
+                            <input type="text" name="q" value="{{ search_query }}" class="search-bar-input" placeholder="Control + K para buscar...">
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-primary rounded-4 px-4 py-2 fw-bold d-inline-flex align-items-center gap-2" 
+                            data-bs-toggle="modal" data-bs-target="#modalNuevoColegio">
+                        <span class="material-symbols-outlined">add_circle</span>
+                        Nuevo Colegio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4">
+        <div class="table-container shadow-sm">
+            <table class="table table-modern align-middle">
+                <thead>
+                    <tr>
+                        <th>Institución Educativa</th>
+                        <th class="text-center">Comunidad</th>
+                        <th class="text-center">Directiva</th>
+                        <th class="text-end">Operaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for col in colegios %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="school-logo-wrapper bg-gradient text-white" 
+                                     style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);">
+                                    {% if col.logo_colegio %}
+                                        <img src="{{ url_for('static', filename='uploads/colegios/logos/' + col.logo_colegio) }}" 
+                                             class="w-100 h-100 rounded-4" style="object-fit: cover;">
+                                    {% else %}
+                                        {{ col.nombre[0] | upper }}
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-slate-900" style="font-size: 15px;">{{ col.nombre }}</div>
+                                    <div class="text-muted small d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined" style="font-size: 14px;">location_on</span>
+                                        {{ col.direccion }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <div class="metric-pill pill-students" title="Estudiantes">
+                                    <span class="material-symbols-outlined fs-6">school</span>
+                                    {{ col.total_students }}
+                                </div>
+                                <div class="metric-pill pill-parents" title="Apoderados">
+                                    <span class="material-symbols-outlined fs-6">group</span>
+                                    {{ col.total_apoderados }}
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <div class="metric-pill pill-treasurer" title="Tesoreros">
+                                    <span class="material-symbols-outlined fs-6">account_balance</span>
+                                    {{ col.total_tesoreros }}
+                                </div>
+                                <div class="metric-pill pill-admin" title="Admins de Curso">
+                                    <span class="material-symbols-outlined fs-6">verified_user</span>
+                                    {{ col.total_admin_curso }}
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="#" class="btn-action" title="Editar">
+                                    <span class="material-symbols-outlined fs-5">edit_square</span>
+                                </a>
+                                <a href="#" class="btn-action text-danger" title="Borrar">
+                                    <span class="material-symbols-outlined fs-5">delete</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="d-flex justify-content-center mt-5 pb-5">
+            <div class="btn-group shadow-sm rounded-4 overflow-hidden">
+                <a href="{{ url_for('admin_colegios', page=page-1, q=search_query) }}" class="btn btn-white border-0 px-4 {{ 'disabled' if page == 1 }}">
+                    <span class="material-symbols-outlined align-middle">chevron_left</span>
+                </a>
+                <span class="btn btn-white border-0 px-4 fw-bold">Página {{ page }} de {{ total_pages }}</span>
+                <a href="{{ url_for('admin_colegios', page=page+1, q=search_query) }}" class="btn btn-white border-0 px-4 {{ 'disabled' if page == total_pages }}">
+                    <span class="material-symbols-outlined align-middle">chevron_right</span>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Un toque de interactividad: Atajo de teclado para buscar
+    window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            e.preventDefault();
+            document.querySelector('.search-bar-input').focus();
+        }
+    });
+</script>
+{% endblock %}

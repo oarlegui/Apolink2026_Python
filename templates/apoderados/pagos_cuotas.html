@@ -1,0 +1,351 @@
+{% extends "apoderados/layouts/base_apoderado.html" %}
+
+{% block content %}
+    
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Pagos de Cuotas</h3>
+            <p class="text-muted small">Gestiona las mensualidades y matrícula de tu pupilo.</p>
+        </div>
+        <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm d-flex align-items-center gap-2" 
+            data-bs-toggle="modal" data-bs-target="#modalNuevoPago">
+            <span class="material-symbols-outlined">add_circle</span> Informar Pago
+        </button>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-4">Progreso de Mensualidades ($)</h6>
+                    <div style="height: 250px;">
+                        <canvas id="pagosChart"></canvas>
+                    </div>
+                    <div class="mt-4 p-3 bg-light rounded-3">
+                        <small class="text-muted d-block">Total Pagado a la fecha:</small>
+                        <span class="h4 fw-bold text-primary">$ {{ "{:,.0f}".format(total).replace(',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">FECHA / MES</th>
+                                    <th>MOTIVO</th>
+                                    <th>CANTIDAD</th>
+                                    <th class="text-center">ESTADO</th>
+                                    <th class="text-center pe-4">ACCIONES</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in cuotas %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-bold" style="font-size: 0.9rem;">
+                                                {{ c.fecha_pago.strftime('%d/%m/%Y') if c.fecha_pago else 'S/F' }}
+                                            </span>
+                                            <span class="text-muted" style="font-size: 0.75rem;">
+                                                {% if c.fecha_pago %}
+                                                    Mes: {{ meses[c.fecha_pago.month] }}
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td><span class="text-center">{{ c.observacion }}</span></td>
+                                    <td class="fw-bold">$ {{ "{:,.0f}".format(c.monto).replace(',', '.') }}</td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill 
+                                            {% if c.estado == 'aprobado' %} bg-success-subtle text-success
+                                            {% elif c.estado == 'pendiente' %} bg-warning-subtle text-warning
+                                            {% elif c.estado == 'rechazado' %} bg-danger-subtle text-danger
+                                            {% else %} bg-secondary-subtle text-secondary
+                                            {% endif %}">
+                                            {{ c.estado | capitalize }}
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            {% if c.archivo_comprobante %}
+                                                <button class="btn btn-sm btn-light rounded-circle border shadow-sm"
+                                                        onclick="verComprobante('{{ url_for('static', filename='uploads/cuotas/' + c.archivo_comprobante) }}', '{{ c.archivo_comprobante }}')"
+                                                        title="Ver comprobante">
+                                                    <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
+                                                </button>
+                                            {% endif %}
+                                            {% if c.estado == 'aprobado' %}
+                                                    <div class="d-flex align-items-center text-success fw-medium">
+                                                        <span class="material-symbols-outlined me-2" style="font-size: 18px;">check_circle</span>
+                                                        <span>Pago Aceptado</span>
+                                                    </div>
+                                            {% endif %}
+                                            {% if c.estado == 'pendiente' %}
+                                                <button class="btn btn-sm btn-outline-info rounded-circle border-0"
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#modalEditarPago"
+                                                        onclick="prepararEdicion('{{ c.id }}', '{{ c.observacion }}', '{{ c.monto }}', '{{ c.fecha_pago.strftime('%Y-%m-%d') }}')">
+                                                    <span class="material-symbols-outlined">edit</span>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger rounded-circle border-0" 
+                                                        onclick="confirmarEliminacion('{{ c.id }}')">
+                                                    <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                                                </button>
+                                            {% endif %}
+
+                                            {% if c.estado == 'rechazado' %}
+                                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-circle border-0" 
+                                                            onclick="verMotivoRechazo('{{ c.comentario_tesorero if c.comentario_tesorero else 'El tesorero no adjuntó observaciones adicionales.' }}')"
+                                                            title="Ver motivo de rechazo">
+                                                        <span class="material-symbols-outlined" style="font-size: 18px; vertical-align: middle; text-align: left;">info</span> Ver Obserbaciones.
+                                                    </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevoPago" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column align-items-start">
+                <div class="d-flex justify-content-between w-100">
+                    <h5 class="fw-bold m-0">Registrar Pago de Cuota</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <p class="text-muted small m-0 mt-2">Informa el pago de mensualidades o matrícula para su validación.</p>
+            </div>
+            <form action="{{ url_for('subir_pago_cuota') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <input type="hidden" name="alumno_id" value="{{ alumno_id }}">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Motivo / Mes correspondiente</label>
+                        <select name="motivo" class="form-select rounded-pill" required>
+                            <option value="" disabled selected>Seleccione...</option>
+                            
+                            {% for id, nombre in meses.items() %}
+                                <option value="Cuota {{ nombre }}">Cuota {{ nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Fecha de Transferencia</label>
+                        <input type="date" name="fecha_pago" id="edit_fecha" class="form-control border-0 bg-light rounded-pill px-3" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Monto Pagado ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill">$</span>
+                            <input type="text" id="nuevo_monto_visual" class="form-control border-start-0 rounded-end-pill" 
+                                   oninput="formatearMonedaNuevo(this)" placeholder="0" required>
+                            <input type="hidden" name="monto" id="nuevo_monto">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Archivo Comprobante</label>
+                        <input type="file" name="comprobante" class="form-control rounded-pill" accept=".jpg,.jpeg,.png,.pdf" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Informar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalEditarPago" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="{{ url_for('editar_pago_cuota') }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0">
+                <h5 class="fw-bold m-0">Editar Información de Pago</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body">
+                <input type="hidden" name="id" id="edit_id">
+                
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Motivo / Mes</label>
+                    <input type="text" name="motivo" id="edit_motivo" class="form-control rounded-pill bg-light border-0" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Fecha de Transferencia</label>
+                    <input type="date" name="fecha_pago" id="edit_fecha" class="form-control border-0 bg-light rounded-pill px-3" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Monto Pagado ($)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 border-end rounded-start-pill">$</span>
+                        <input type="text" id="edit_monto_visual" class="form-control bg-light border-0 rounded-end-pill" 
+                               oninput="formatearMonedaEdicion(this)" required>
+                        <input type="hidden" name="monto" id="edit_monto">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Cambiar Comprobante (Opcional)</label>
+                    <input type="file" name="comprobante" class="form-control rounded-pill" accept=".jpg,.jpeg,.png,.pdf">
+                    <div class="form-text px-2" style="font-size: 0.75rem;">
+                        Deja este campo vacío para conservar el archivo actual.
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Actualizar Pago</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="modalVisor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="fw-bold m-0 text-white">Vista previa Comprobante</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0 d-flex justify-content-center align-items-center">
+                <div id="contenedorVisor" class="w-100 text-center"></div>
+            </div>
+            <div class="modal-footer">
+                <a id="btnDescargarOriginal" href="#" download class="btn btn-primary rounded-pill">Descargar</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Gráfico
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('pagosChart').getContext('2d');
+        const values = {{ datos_grafico | tojson | safe if datos_grafico else '[0,0,0,0,0,0,0,0,0,0]' }};
+        const labels = ['Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pagado $',
+                    data: values,
+                    backgroundColor: '#C2E7FF',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    });
+
+    // Formateo Moneda (Nuevo)
+    function formatearMonedaNuevo(input) {
+        let valor = input.value.replace(/\D/g, "");
+        document.getElementById('nuevo_monto').value = valor;
+        if (valor !== "") {
+            input.value = new Intl.NumberFormat('es-CL').format(valor);
+        } else { input.value = ""; }
+    }
+
+    // Visor de Comprobante
+    function verComprobante(url, nombreArchivo) {
+        const contenedor = document.getElementById('contenedorVisor');
+        const btnDescargar = document.getElementById('btnDescargarOriginal');
+        btnDescargar.href = url;
+        contenedor.innerHTML = '<div class="spinner-border text-light my-5"></div>';
+
+        const extension = nombreArchivo.split('.').pop().toLowerCase();
+        if (extension === 'pdf') {
+            contenedor.innerHTML = `<iframe src="${url}" width="100%" height="500px" style="border:none; background:white;"></iframe>`;
+        } else {
+            contenedor.innerHTML = `<img src="${url}" class="img-fluid" style="max-height:70vh;">`;
+        }
+        new bootstrap.Modal(document.getElementById('modalVisor')).show();
+    }
+
+    // Confirmar Eliminación con SweetAlert2
+    function confirmarEliminacion(id) {
+        Swal.fire({
+            title: '¿Eliminar registro?',
+            text: "Esta acción no se puede deshacer.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = "/eliminar_pago_cuota/" + id;
+            }
+        });
+    }
+
+    // Ver Rechazo
+    function verMotivoRechazo(comentario) {
+        Swal.fire({
+            title: 'Observaciones del Tesorero',
+            text: comentario,
+            icon: 'info',
+            confirmButtonColor: '#1a73e8'
+        });
+    }
+
+    // Función para cargar los datos en el modal de edición
+function prepararEdicion(id, motivo, monto, fecha) {
+    document.getElementById('edit_id').value = id;
+    document.getElementById('edit_motivo').value = motivo;
+    document.getElementById('edit_fecha').value = fecha; // <--- Nueva línea
+    
+    const valorEntero = Math.floor(parseFloat(monto));
+    document.getElementById('edit_monto').value = valorEntero;
+    document.getElementById('edit_monto_visual').value = new Intl.NumberFormat('es-CL').format(valorEntero);
+}
+
+// Función para formatear moneda mientras el usuario escribe en el modal de edición
+function formatearMonedaEdicion(input) {
+    let valor = input.value.replace(/\D/g, ""); // Solo números
+    document.getElementById('edit_monto').value = valor; // Guardar valor real
+    
+    if (valor !== "") {
+        input.value = new Intl.NumberFormat('es-CL').format(valor); // Mostrar puntos
+    } else {
+        input.value = "";
+    }
+}
+</script>
+
+<style>
+    /* Estilos idénticos a Aportes Extras */
+    .bg-success-subtle { background-color: #e6f4ea !important; color: #1e7e34 !important; }
+    .bg-warning-subtle { background-color: #fef7e0 !important; color: #f0b403 !important; }
+    .bg-danger-subtle { background-color: #fce8e6 !important; color: #d93025 !important; }
+    
+    .modal-content { border-radius: 20px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    #modalVisor .modal-content { background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); }
+    #modalVisor .modal-header h5 { color: white; }
+    
+    .table thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6c757d; border-top: none; }
+</style>
+{% endblock %}

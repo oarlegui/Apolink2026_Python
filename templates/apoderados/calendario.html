@@ -1,0 +1,132 @@
+{% extends "apoderados/layouts/base_apoderado.html" %}
+
+{% block title %}Calendario | {{ alumno.nombre }}{% endblock %}
+
+{% block content %}
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.js'></script>
+<script src="https://cdn.jsdelivr.net/npm/add-to-calendar-button@2" async defer></script>
+
+<style>
+    .fc-toolbar-title { font-weight: bold; color: #4e73df; text-transform: capitalize; }
+    .fc-button-primary { background-color: #4e73df !important; border-color: #4e73df !important; }
+    .fc-event { cursor: pointer; border-radius: 8px; padding: 3px 6px; border: none !important; }
+    .card-calendar { border-radius: 15px; border: none; background: white; padding: 25px; min-height: 600px; }
+    .legend-item { font-size: 0.8rem; margin-right: 15px; display: flex; align-items: center; font-weight: 500; }
+    .dot { height: 12px; width: 12px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    
+    #calendarButtonContainer { min-height: 50px; display: flex; justify-content: center; }
+</style>
+
+<div class="container-fluid">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">Calendario Escolar</h3>
+            <p class="text-muted small mb-0">{{ alumno.nombre_curso }} | Próximas actividades</p>
+        </div>
+        <div class="mt-3 mt-md-0 d-flex bg-white p-2 rounded-pill shadow-sm px-3 border">
+            <div class="legend-item"><span class="dot" style="background: #e74a3b;"></span> Evaluación</div>
+            <div class="legend-item"><span class="dot" style="background: #1cc88a;"></span> Reunión</div>
+            <div class="legend-item"><span class="dot" style="background: #f6c23e;"></span> Paseo/Evento</div>
+        </div>
+    </div>
+
+    <div class="card card-calendar shadow-sm">
+        <div id='calendar'></div>
+    </div>
+</div>
+
+<div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 20px;">
+            
+            <div class="modal-header border-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body pt-0 text-center">
+                <div class="mb-2">
+                    <span id="modalTipo" class="badge rounded-pill px-3 py-2 text-white" style="font-size: 0.75rem; font-weight: 600;"></span>
+                </div>
+
+                <h4 class="fw-bold text-dark mb-3" id="modalTitle"></h4>
+                
+                <div class="bg-light rounded-3 p-3 mx-1 mb-4 border text-start">
+                    <div class="small text-muted mb-1">
+                        <i class="bi bi-justify-left me-1"></i> Detalles:
+                    </div>
+                    <p id="modalDesc" class="small text-dark mb-0"></p>
+                </div>
+                
+                <div id="calendarButtonContainer"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var eventModal = new bootstrap.Modal(document.getElementById('eventModal'));
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: 'es',
+            // CAMBIO CLAVE: Vista de cuadros por día, sin horas laterales
+            initialView: 'dayGridWeek', 
+            
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,dayGridWeek,listWeek'
+            },
+            
+            // Ajustes para que se vea más espacioso
+            height: 'auto',
+            aspectRatio: 2,
+            
+            events: {{ eventos | tojson }},
+            
+            eventClick: function(info) {
+                // Rellenar datos en el modal (Tu lógica actual)
+                document.getElementById('modalTitle').innerText = info.event.title;
+                document.getElementById('modalTipo').innerText = info.event.extendedProps.tipo || 'Evento';
+                document.getElementById('modalTipo').style.backgroundColor = info.event.backgroundColor;
+                document.getElementById('modalDesc').innerText = info.event.extendedProps.descripcion;
+
+                // Botón "Add to Calendar"
+                const btnContainer = document.getElementById('calendarButtonContainer');
+                btnContainer.innerHTML = ''; 
+                const config = {
+                    name: info.event.title,
+                    description: info.event.extendedProps.descripcion || 'Evento escolar en Apolink',
+                    startDate: info.event.startStr.split('T')[0],
+                    // Como no tenemos hora en la BD, ponemos una por defecto para que el calendario no de error
+                    startTime: "09:00",
+                    endTime: "10:00",
+                    location: "Colegio / Vía Online", // Puedes personalizar esto
+                    options: ['Google', 'Outlook.com', 'Apple', 'Microsoft365'], // Aquí activamos los servicios
+                    timeZone: "America/Santiago",
+                    language: "es",
+                    label: "Añadir a mi Agenda",
+                    listStyle: "modal", // Esto abre un popup interno muy elegante
+                    hideCheckmark: true,
+                };
+                const atcbBtn = document.createElement('div');
+                atcbBtn.className = 'atcb';
+                atcbBtn.style.display = 'none';
+                atcbBtn.innerHTML = JSON.stringify(config);
+                btnContainer.appendChild(atcbBtn);
+                
+                if (typeof atcb_init === "function") atcb_init();
+                eventModal.show();
+            }
+        });
+        calendar.render();
+    });
+
+
+</script> 
+   <script src="https://cdn.jsdelivr.net/npm/add-to-calendar-button@2"></script>
+{% endblock %}
